@@ -1,3 +1,10 @@
+import sys
+from pathlib import Path
+
+# Add the project root to the Python path to allow running the script directly
+project_root = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(project_root))
+
 import json
 import logging
 import uuid
@@ -12,17 +19,18 @@ env_path = Path(__file__).parent.parent / '.env'
 load_dotenv(dotenv_path=env_path)
 
 # Import the logging configuration to activate it
-from . import logging_config
+from app import logging_config
 
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime
 
-from .api import research, chat, reports
-from .middleware.websocket_manager import ConnectionManager
-from .services.research_manager import research_manager
-from .refactored_v2.llm_chains import generate_chat_response_chain
-from .database import database, models
+from app.api import research, chat, reports
+from app.middleware.websocket_manager import ConnectionManager
+from app.services.research_manager import research_manager
+from app.refactored_v2.llm_chains import generate_chat_response_chain
+from app.database import database, models
 
 # Get a logger for this module
 logger = logging.getLogger(__name__)
@@ -30,10 +38,18 @@ logger = logging.getLogger(__name__)
 # Create database tables
 models.Base.metadata.create_all(bind=database.engine)
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Handles application startup and shutdown events."""
+    logger.info("Application startup complete. Logging is configured.")
+    yield
+    # You can add shutdown logic here if needed
+
 app = FastAPI(
     title="DeepResearch Agent API",
     description="AI-powered research agent with real-time capabilities.",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 # Configure CORS middleware
@@ -50,9 +66,6 @@ app.include_router(research.router, prefix="/api/research", tags=["Research"])
 app.include_router(chat.router, prefix="/api/chat", tags=["Chat"])
 app.include_router(reports.router, prefix="/api/reports", tags=["Reports"])
 
-@app.on_event("startup")
-async def startup_event():
-    logger.info("Application startup complete. Logging is configured.")
 
 @app.get("/", tags=["Root"])
 async def root():
@@ -159,4 +172,5 @@ async def handle_chat_message(message_data: Dict[str, Any], client_id: str):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
+    # Note: The 'reload' feature requires the app to be passed as an import string.
+    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)

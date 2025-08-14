@@ -1,39 +1,43 @@
 # FastAPI and web framework
 fastapi
-uvicorn[standard]==0.24.0
-websockets==12.0
-python-multipart==0.0.6
+uvicorn[standard]
+websockets
+python-multipart
 
 # HTTP and web scraping
-aiohttp==3.9.1
-requests==2.31.0
-beautifulsoup4==4.12.2
+aiohttp
+requests
+beautifulsoup4
 lxml
 
 # Browser automation (optional)
 playwright
 
 # Date and time handling
-python-dateutil==2.8.2
+python-dateutil
 
 # AI and LLM integration
 openai
 anthropic
 deepseek
+langchain
+langgraph
+langchain-openai
+langchain-community
 
 # Data processing
-pandas>=2.2.0
-numpy>=1.26.0
+pandas
+numpy
 
 # Environment and configuration
-python-dotenv==1.0.0
+python-dotenv
 
 # Async utilities
-asyncio-throttle==1.0.2
+asyncio-throttle
 
 # Text processing
-nltk==3.8.1
-textblob==0.17.1
+nltk
+textblob
 
 # JSON and data validation
 pydantic
@@ -43,10 +47,10 @@ sqlalchemy
 alembic
 
 # Logging and monitoring
-structlog==23.2.0
+structlog
 
 # Development and testing
-pytest==7.4.3
-pytest-asyncio==0.21.1
-black==23.11.0
-flake8==6.1.0
+pytest
+pytest-asyncio
+black
+flake8

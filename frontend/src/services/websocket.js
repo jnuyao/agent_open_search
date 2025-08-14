@@ -22,6 +22,8 @@ class WebSocketService {
         
         this.socket.onopen = () => {
           console.log('WebSocket connected');
+          // Dispatch a custom 'connected' event to all listeners
+          this.handleMessage({ type: 'connected' });
           resolve();
         };
 
@@ -36,10 +38,8 @@ class WebSocketService {
 
         this.socket.onclose = () => {
           console.log('WebSocket disconnected');
-          // We no longer set this.socket to null here. The connect() method
-          // is now responsible for checking the readyState and re-creating
-          // the connection if it's closed. This makes the service more
-          // resilient to the React Strict Mode lifecycle.
+          // Dispatch a custom 'disconnected' event to all listeners
+          this.handleMessage({ type: 'disconnected' });
         };
 
         this.socket.onerror = (event) => {

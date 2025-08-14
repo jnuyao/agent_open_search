@@ -33,7 +33,7 @@ import { useCallback } from 'react';
 const Research = () => {
   const [messages, setMessages] = useState([]);
   const [inputMessage, setInputMessage] = useState('');
-  const [isConnected, setIsConnected] = useState(false);
+  const [isConnected, setIsConnected] = useState(websocketService.isConnected());
   const [currentSession, setCurrentSession] = useState(null);
   const [researchProgress, setResearchProgress] = useState(0);
   const [researchStep, setResearchStep] = useState('');
@@ -41,6 +41,14 @@ const Research = () => {
   const messagesEndRef = useRef(null);
   const processedMessageIds = useRef(new Set());
   const initialMessageSent = useRef(false);
+
+  const handleConnected = useCallback(() => {
+    setIsConnected(true);
+  }, []);
+
+  const handleDisconnected = useCallback(() => {
+    setIsConnected(false);
+  }, []);
 
   const handleChatStreamStart = useCallback((data) => {
     const { message_id, timestamp } = data;
@@ -115,6 +123,8 @@ const Research = () => {
   useEffect(() => {
     // The WebSocket connection is now managed globally by App.js.
     // This component just needs to add its page-specific listeners.
+    websocketService.addEventListener('connected', handleConnected);
+    websocketService.addEventListener('disconnected', handleDisconnected);
     websocketService.addEventListener('chat_stream_start', handleChatStreamStart);
     websocketService.addEventListener('chat_stream_chunk', handleChatStreamChunk);
     websocketService.addEventListener('chat_stream_end', handleChatStreamEnd);
@@ -135,13 +145,15 @@ const Research = () => {
     // This cleanup function is crucial for React's StrictMode.
     return () => {
       // Clean up all listeners when the component unmounts.
+      websocketService.removeEventListener('connected', handleConnected);
+      websocketService.removeEventListener('disconnected', handleDisconnected);
       websocketService.removeEventListener('chat_stream_start', handleChatStreamStart);
       websocketService.removeEventListener('chat_stream_chunk', handleChatStreamChunk);
       websocketService.removeEventListener('chat_stream_end', handleChatStreamEnd);
       websocketService.removeEventListener('research_progress', handleResearchProgress);
       websocketService.removeEventListener('research_started', handleResearchStarted);
     };
-  }, [handleChatStreamStart, handleChatStreamChunk, handleChatStreamEnd, handleResearchProgress, handleResearchStarted]);
+  }, [handleChatStreamStart, handleChatStreamChunk, handleChatStreamEnd, handleResearchProgress, handleResearchStarted, handleConnected, handleDisconnected]);
 
   useEffect(() => {
     scrollToBottom();

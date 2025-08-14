@@ -54,8 +54,8 @@ source venv/bin/activate
 pip install -r requirements.txt
 
 # 4. Start the backend server
-# Note: We run uvicorn from the project root and point it to the app
-uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
+cd backend && python app/main.py
+
 ```
 The backend server should now be running at `http://localhost:8000`.
 
